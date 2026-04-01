@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Student</title>
+  <link rel="stylesheet" href="./style.css">
+
+  <style>
+    /* Page Layout */
+    .form-container {
+      max-width: 500px;
+      margin: auto;
+    }
+
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      color: #cbd5f5;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: white;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .form-group input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.2);
+    }
+
+    /* Button */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.03);
+    }
+
+    /* Message */
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .success {
+      color: #22c55e;
+    }
+
+    .error {
+      color: #f87171;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>⚡ AI Panel</h2>
+  <a href="./index.html">🏠 Dashboard</a>
+  <a href="create.html">➕ Create</a>
+  <a href="update.html">✏️ Update</a>
+  <a href="delete.html">🗑️ Delete</a>
+  <a href="ai.html">🤖 AI Assistant</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Create Student 🎓</h1>
+    <p>Add new student details into your system</p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card form-container">
+
+    <div class="form-group">
+      <label>Student ID</label>
+      <input type="number" id="id" placeholder="Enter ID">
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="name" placeholder="Enter Name">
+    </div>
+
+    <div class="form-group">
+      <label>Course</label>
+      <input type="text" id="course" placeholder="Enter Course">
+    </div>
+
+    <button class="btn" onclick="createStudent()">Create Student</button>
+
+    <p id="message" class="message"></p>
+  </div>
+
+</div>
+
+<script>
+const API = "https://student-ai-dashboard-backend.onrender.com";
+
+async function createStudent() {
+  const id = document.getElementById("id").value;
+  const name = document.getElementById("name").value;
+  const course = document.getElementById("course").value;
+  const message = document.getElementById("message");
+
+  if (!id || !name || !course) {
+    message.innerText = "⚠️ All fields are required!";
+    message.className = "message error";
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/students`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        id: Number(id),
+        name: name,
+        course: course
+      })
+    });
+
+    if (res.ok) {
+      message.innerText = "✅ Student Created Successfully!";
+      message.className = "message success";
+
+      // Reset
+      document.getElementById("id").value = "";
+      document.getElementById("name").value = "";
+      document.getElementById("course").value = "";
+    } else {
+      message.innerText = "❌ Failed to create student";
+      message.className = "message error";
+    }
+
+  } catch (err) {
+    message.innerText = "🚨 Server Error!";
+    message.className = "message error";
+  }
+}
+</script>
+
+</body>
+</html>

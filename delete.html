@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delete Student</title>
+  <link rel="stylesheet" href="./style.css">
+
+  <style>
+    .form-container {
+      max-width: 550px;
+      margin: auto;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      color: #cbd5f5;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: white;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .form-group input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.2);
+    }
+
+    /* Buttons SAME AS OTHER PAGES */
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+      margin-right: 10px;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Danger button (delete only) */
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .divider {
+      margin: 20px 0;
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .student-preview {
+      margin-top: 15px;
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: none;
+    }
+
+    .student-preview h3 {
+      margin-bottom: 5px;
+    }
+
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .success {
+      color: #22c55e;
+    }
+
+    .error {
+      color: #f87171;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>⚡ AI Panel</h2>
+  <a href="index.html">🏠 Dashboard</a>
+  <a href="create.html">➕ Create</a>
+  <a href="update.html">✏️ Update</a>
+  <a href="delete.html">🗑️ Delete</a>
+  <a href="ai.html">🤖 AI Assistant</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- HERO (same style as others) -->
+  <div class="hero">
+    <h1>Delete Student 🗑️</h1>
+    <p>Search and remove a student from the system</p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card form-container">
+
+    <!-- Search Section -->
+    <div class="form-group">
+      <label>Student ID</label>
+      <input type="number" id="searchId" placeholder="Enter ID">
+    </div>
+
+    <button class="btn" onclick="loadStudent()">Find Student</button>
+
+    <!-- Preview -->
+    <div id="preview" class="student-preview"></div>
+
+    <hr class="divider">
+
+    <!-- Delete -->
+    <button class="btn btn-danger" onclick="deleteStudent()">Delete Student</button>
+
+    <p id="message" class="message"></p>
+  </div>
+
+</div>
+
+<script>
+const API = "https://student-ai-dashboard-backend.onrender.com";
+
+// Load student
+async function loadStudent() {
+  const id = document.getElementById("searchId").value;
+  const preview = document.getElementById("preview");
+  const message = document.getElementById("message");
+
+  if (!id) {
+    message.innerText = "⚠️ Enter ID first!";
+    message.className = "message error";
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/students`);
+    const data = await res.json();
+
+    const student = data.find(s => s.id == id);
+
+    if (!student) {
+      preview.style.display = "none";
+      message.innerText = "❌ Student not found";
+      message.className = "message error";
+      return;
+    }
+
+    preview.style.display = "block";
+    preview.innerHTML = `
+      <h3>${student.name}</h3>
+      <p>ID: ${student.id}</p>
+      <p>Course: ${student.course}</p>
+    `;
+
+    message.innerText = "✅ Student loaded";
+    message.className = "message success";
+
+  } catch (err) {
+    message.innerText = "🚨 Error loading student";
+    message.className = "message error";
+  }
+}
+
+// Delete
+async function deleteStudent() {
+  const id = document.getElementById("searchId").value;
+  const message = document.getElementById("message");
+  const preview = document.getElementById("preview");
+
+  if (!id) {
+    message.innerText = "⚠️ Enter ID first!";
+    message.className = "message error";
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete this student?")) return;
+
+  try {
+    const res = await fetch(`${API}/students/${id}`, {
+      method: "DELETE"
+    });
+
+    if (res.ok) {
+      message.innerText = "✅ Student deleted successfully!";
+      message.className = "message success";
+      preview.style.display = "none";
+      document.getElementById("searchId").value = "";
+    } else {
+      message.innerText = "❌ Delete failed";
+      message.className = "message error";
+    }
+
+  } catch (err) {
+    message.innerText = "🚨 Server error";
+    message.className = "message error";
+  }
+}
+</script>
+
+</body>
+</html>
